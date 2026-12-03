@@ -40,6 +40,14 @@ def get_board(sport: str | None = None, source: str | None = None, limit: int = 
     book, and `probability`: the chance Propfein stated. Quote these numbers
     exactly; never estimate a probability yourself.
 
+    `why` is the group the pick was recorded under, in the app's own words (for
+    example the 60%+ shelf, or a Trending card). For a pick's full why call
+    explain_pick with its `id`.
+
+    These are Propfein's graded record, which fills in at set times (`note` says
+    when): before then say the picks are not recorded yet, never that there are
+    none.
+
     Args:
         sport: nfl, nba, nhl, mlb or ncaaf. Leave empty for every sport.
         source: only picks from one source (for example shelf or trend).
@@ -50,10 +58,17 @@ def get_board(sport: str | None = None, source: str | None = None, limit: int = 
 
 @mcp.tool()
 def get_tickets(sport: str | None = None, tier: str | None = None, limit: int = 10) -> dict:
-    """Propfein's open tickets (parlays) with every leg, newest first.
+    """Propfein's open tickets (parlays) with every leg, newest first: Tonight's tickets (tier cash), Game Script cards (tiers script_short, script_mid, script_long for the NFL; script_nba_* and script_nhl_* for the NBA and NHL), Long shots (lotto), the Full Slate (slate) and anytime touchdown cards (td_*).
 
-    `probability` is the stated chance the whole ticket wins and
-    `decimal_price` is the payout it showed.
+    `probability` is the stated chance the whole ticket wins and `decimal_price`
+    is the payout it showed. `why` is the ticket's group in the app's own words.
+    For each leg's role and the player's record at its number, call explain_pick
+    with the ticket's `id`.
+
+    These are Propfein's graded record, which fills in at set times (`note` says
+    when; Game Script and Tonight's tickets for NBA and NHL nights at 3pm ET,
+    NFL Game Script 6 hours before kickoff): before then say they are not
+    recorded yet, never that there are none.
 
     Args:
         sport: nfl, nba, nhl, mlb or ncaaf. Leave empty for every sport.
@@ -142,11 +157,19 @@ def get_ticket_record(sport: str | None = None, date_from: str | None = None, da
 
 @mcp.tool()
 def explain_pick(pick_id: str) -> dict:
-    """The recorded inputs behind one pick or ticket, and how it ended.
+    """The recorded inputs behind one pick or ticket, and how it ended: Propfein's why.
 
-    Returns each leg with the stated `probability`, the books' own number
-    (`books_probability`), which books it was priced from, the result, and the
-    closing-line comparison once it is final. Use only these inputs when
+    Returns `why` (the group it was recorded under and what that group claims,
+    in the app's words), and each leg with the stated `probability`, the books'
+    own number (`books_probability`), which books it was priced from, `role` (on
+    a Game Script leg: who the player is on his team, in words), `his_record`
+    (his last games before this one at this exact number and side: hit, miss,
+    push and the values), the result, and the closing-line comparison once it is
+    final.
+
+    `his_record` is a fact about the past, not a reason the pick will hit:
+    Propfein measured that picks with a strong record hit LESS often than their
+    stated chance. Say that if you mention it. Use only these inputs when
     explaining a pick; do not add reasons that are not in the data.
 
     Args:
